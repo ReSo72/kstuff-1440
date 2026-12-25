@@ -7,6 +7,7 @@ On startup the payload shows an on-screen notification and klog line: `kstuff 14
 Prebuilt, retail-verified **kstuff payload for PS5 firmware 14.40** — FPKG, FSELF and
 exFAT-image homebrew launch.
 
+- **Demo video:** [`media/kstuff-1440-demo.mp4`](media/kstuff-1440-demo.mp4) (also attached to the [v1.0.0 release](https://github.com/ReSo72/kstuff-1440/releases/tag/v1.0.0))
 - **Binary:** [`kstuff.elf`](kstuff.elf) (sha256 in [`kstuff.elf.sha256`](kstuff.elf.sha256))
 - **Verified on:** retail PS5, firmware 14.40, ElNino WebKit chain + Payload Manager (`pldmgr`) / `elfldr`
 - **Built from:** [`Fenix46/kstuff-ng-14.23`](https://github.com/Fenix46/kstuff-ng-14.23) (`main` @ `bab8b0e`, ElKerninoStuff 0.1.3 + 14.40/14.42 commit `86f5db13`)
