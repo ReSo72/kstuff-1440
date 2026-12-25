@@ -11,6 +11,7 @@ exFAT-image homebrew launch.
 - **Binary:** [`kstuff.elf`](kstuff.elf) (sha256 in [`kstuff.elf.sha256`](kstuff.elf.sha256))
 - **Verified on:** retail PS5, firmware 14.40, ElNino WebKit chain + Payload Manager (`pldmgr`) / `elfldr`
 - **Built from:** [`Fenix46/kstuff-ng-14.23`](https://github.com/Fenix46/kstuff-ng-14.23) (`main` @ `bab8b0e`, ElKerninoStuff 0.1.3 + 14.40/14.42 commit `86f5db13`)
+- **Upstream release:** [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) (includes the 14.40/14.42 work). This repo is a **14.40-verified minimal build** of that tree (`KSTUFF_DIAG_SKIP_SHELLCORE=1` + P2/P3, with the minimal-build fix below), plus the build recipe, offset notes and demo video.
 
 ## What was verified on 14.40
 
