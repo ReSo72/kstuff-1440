@@ -1,5 +1,9 @@
 # kstuff for PS5 14.40 (no-TF / ElKerninoStuff, verified)
 
+**by ReSo72** · Telegram: [@abdul00xa](https://t.me/abdul00xa) · Discord: `reso7200`
+
+On startup the payload prints: `kstuff 14.40 by ReSo72 | Telegram: @abdul00xa | Discord: reso7200` (also embedded in the ELF).
+
 Prebuilt, retail-verified **kstuff payload for PS5 firmware 14.40** — FPKG, FSELF and
 exFAT-image homebrew launch.
 
