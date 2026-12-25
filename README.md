@@ -75,9 +75,18 @@ make -j"$(nproc)" PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk \
 3. Load ShadowMount+; `/data/homebrew/*.exfat` images and `/data/pkgs/*.pkg` FPKGs install/launch normally.
    For .pkg installs, upload the `.pkg` to `/data/pkgs/` and use ShadowMount+'s package install API/UI.
 
-## Credits
+## Credits & Thanks
 
-- [Fenix46/kstuff-ng-14.23](https://github.com/Fenix46/kstuff-ng-14.23) (ElKerninoStuff, 14.40 offsets, no-TF P2/P3)
-- [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) upstream
-- 14.40 ShellCore offsets: LuxrayArts (kstuff-ng PR #101)
-- The offset/anchor measurements in this repository were verified live on a retail 14.40 console.
+Huge thanks to everyone who built the pieces this stands on:
+
+- **ElKerninoStuff / Fenix46** — [Fenix46/kstuff-ng-14.23](https://github.com/Fenix46/kstuff-ng-14.23): the no-TF path, FPKG P2 + FSELF P3 hooks, 14.40 kernel offsets and profiles
+- **mja00** — no-TF FSELF P3 hooks, no-TF FPKG paths, 14.40/14.42 offset & FPKG work in [mja00/kstuff-ng](https://github.com/mja00/kstuff-ng)
+- **EchoStretch / kstuff-ng** — [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) and the whole kstuff lineage from **sleirsgoevy**'s original kstuff
+- **kstuff-ng contributors** — EchoStretch, sleirsgoevy, drakmor, Pharaoh2k, ArkSama, AsakuraFuuko, zecoxao, flatz, idlesauce, buzzer-re, Al-Azif and everyone else who contributed
+- **LuxrayArts** — 14.40 ShellCore patch offsets (kstuff-ng PR #101) and 14.40 payload research
+- **Drakmor & community** — ShadowMount+, which installs and launches the exfat images and FPKGs
+- **BreadJS / ElNino** — the 14.40 WebKit chain that gets us the initial ELF loader
+- **PLK** — Payload Manager (`pldmgr`)
+- **The 14.40 verification, packaging and the credit banner** — **ReSo72** (Telegram [@abdul00xa](https://t.me/abdul00xa), Discord `reso7200`)
+
+Thank you all! ❤️
