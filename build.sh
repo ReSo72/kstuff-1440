@@ -12,7 +12,7 @@ export PATH="$SDK/bin:$PATH"
 make -j"$(nproc)" \
   PS5_PAYLOAD_SDK="$SDK" \
   FPKG_A53_LD="$SDK/bin/clang -fuse-ld=lld -Wl,--image-base=0" \
-  KSTUFF_DIAG_SKIP_SHELLCORE=1 \
+  KSTUFF_DIAG_SKIP_SHELLCORE=0 \
   KSTUFF_FPKG_P2=1 \
   KSTUFF_FSELF_P3=1
 

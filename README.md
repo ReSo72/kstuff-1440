@@ -11,11 +11,11 @@ exFAT-image homebrew launch.
 - **Binary:** [`kstuff.elf`](kstuff.elf) (sha256 in [`kstuff.elf.sha256`](kstuff.elf.sha256))
 - **Verified on:** retail PS5, firmware 14.40, ElNino WebKit chain + Payload Manager (`pldmgr`) / `elfldr`
 - **Built from:** [`Fenix46/kstuff-ng-14.23`](https://github.com/Fenix46/kstuff-ng-14.23) (`main` @ `bab8b0e`, ElKerninoStuff 0.1.3 + 14.40/14.42 commit `86f5db13`)
-- **Upstream release:** [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) (includes the 14.40/14.42 work). This repo is a **14.40-verified minimal build** of that tree (`KSTUFF_DIAG_SKIP_SHELLCORE=1` + P2/P3, with the minimal-build fix below), plus the build recipe, offset notes and demo video.
+- **Upstream release:** [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) (includes the 14.40/14.42 work). This repo is a **14.40-verified minimal build** of that tree (`KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1` + ShellCore patches, with the minimal-build fix below), plus the build recipe, offset notes and demo video.
 
 ## Why this build (what we added on top of upstream)
 
-- On our retail 14.40, the stock [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) release crashed at startup (first `r0gdb_kmalloc`). Building the same tree in minimal mode (`KSTUFF_DIAG_SKIP_SHELLCORE=1 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1`) with the fixes below works reliably.
+- On our retail 14.40, the stock [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) release crashed at startup (first `r0gdb_kmalloc`). Building the same tree with `KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1` (ShellCore patches enabled) and the fixes below works reliably, including PS5 fPKG launches.
 - Fixed the minimal no-TF compile failure (`shared_area.h` needed `|| KSTUFF_KELF_NO_TF`) — upstream PR [Fenix46/kstuff-ng-14.23#13](https://github.com/Fenix46/kstuff-ng-14.23/pull/13).
 - Corrected two misleading 14.40 offset claims from kstuff-ng PR #101 comments by live probing: no `+0x30` text delta (hangs the int9 gadget; Fenix's unshifted kernel-dump offsets are right), and `mini_syscore_header = 0xf55168` (not `0xf55248`, which makes SAMU return `-35` and blocks FSELF launch).
 - End-to-end verified FPKG install/launch and FSELF exfat-image launch on retail 14.40 via ShadowMount+, and shipped the prebuilt ELF, recipe and demo video.
@@ -28,7 +28,7 @@ exFAT-image homebrew launch.
 | FPKG install + launch (`InternetBrowser-PS5M.pkg` → `MOUU12023`) via ShadowMount+ | ✅ installs and launches |
 | FSELF / fake-signed `eboot.bin` launch (`JobeesLair.exfat` → `PPSA99471`) via ShadowMount+ | ✅ installs and launches (P3: verifyHeader swapped → loadable/segment/block/finalize emulated, `last_fail=0x0`) |
 | FPKG patch install (`alias-L2` bootstrap) | ✅ `FPKG patch installed successfully` (74/74 entries) |
-| ShellCore kernel patches | ⏭ skipped in this build (`KSTUFF_DIAG_SKIP_SHELLCORE=1`) — enabling them still needs 14.40 verification |
+| ShellCore kernel patches (enabled) + PS5 fPKG launch (`SpongeBob SquarePants: The Cosmic Shake` → `PPSA16527`) | ✅ installs and launches (RIF/NPDRM check passes) |
 
 ## Build recipe
 
@@ -46,7 +46,7 @@ patch -p0 < ../patches/shared_area-no-tf-size.patch   # adjust paths as needed
 export PATH="/opt/ps5-payload-sdk/bin:$PATH"
 make -j"$(nproc)" PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk \
   FPKG_A53_LD="/opt/ps5-payload-sdk/bin/clang -fuse-ld=/usr/lib/llvm-21/bin/ld.lld -Wl,--image-base=0" \
-  KSTUFF_DIAG_SKIP_SHELLCORE=1 \
+  KSTUFF_DIAG_SKIP_SHELLCORE=0 \
   KSTUFF_FPKG_P2=1 \
   KSTUFF_FSELF_P3=1
 ```
@@ -71,8 +71,7 @@ make -j"$(nproc)" PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk \
 - **Minimal no-TF build fix:** with only `KSTUFF_KELF_NO_TF=1` the `shared_area_layout` is 8408 bytes but
   `SHARED_AREA_SIZE` was 8192 (`shared_area.h` only enabled 16384 for `KSTUFF_OBS || P2 || P3`), so the build failed
   its static assert. Patch adds `|| KSTUFF_KELF_NO_TF`. (`patches/shared_area-no-tf-size.patch`)
-- **Mode:** `KSTUFF_DIAG_SKIP_SHELLCORE=1 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1`. A build with ShellCore patches
-  enabled was unstable on 14.40 in testing; P2/P3 work fine.
+- **Mode:** `KSTUFF_DIAG_SKIP_SHELLCORE=0 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1`. With the corrected offsets the 14.40 ShellCore patch table (+0x90 vs 14.23, 29 entries) applies cleanly; earlier instability was from the wrong `+0x30` text delta. PS5 fPKGs need these patches (otherwise launch fails with `sceRifManagerEntitlementStatOnHDD = 0x80e90004` / RifNotFound).
 - The klog `kstuff_p3.log` / `klogk` lines show the FSELF flow succeeding on 14.40:
   `verify swapped` → `loadable emulated` → `segment`/`block`/`finalize` emulated, `fself hdr=4 auth=3 seg=1 blk=1 fin=3 live=1 last_fail=0x0`.
 
