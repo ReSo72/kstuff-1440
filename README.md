@@ -2,7 +2,7 @@
 
 **by ReSo72** · Telegram: [@abdul00xa](https://t.me/abdul00xa) · Discord: `reso7200`
 
-On startup the payload prints: `kstuff 14.40 by ReSo72 | Telegram: @abdul00xa | Discord: reso7200` (also embedded in the ELF).
+On startup the payload shows an on-screen notification and klog line: `kstuff 14.40 by ReSo72 | TG: @abdul00xa | Discord: reso7200` (also embedded in the ELF).
 
 Prebuilt, retail-verified **kstuff payload for PS5 firmware 14.40** — FPKG, FSELF and
 exFAT-image homebrew launch.
