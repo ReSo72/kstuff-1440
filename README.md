@@ -13,6 +13,13 @@ exFAT-image homebrew launch.
 - **Built from:** [`Fenix46/kstuff-ng-14.23`](https://github.com/Fenix46/kstuff-ng-14.23) (`main` @ `bab8b0e`, ElKerninoStuff 0.1.3 + 14.40/14.42 commit `86f5db13`)
 - **Upstream release:** [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) (includes the 14.40/14.42 work). This repo is a **14.40-verified minimal build** of that tree (`KSTUFF_DIAG_SKIP_SHELLCORE=1` + P2/P3, with the minimal-build fix below), plus the build recipe, offset notes and demo video.
 
+## Why this build (what we added on top of upstream)
+
+- On our retail 14.40, the stock [ElKerninoStuff v0.1.3](https://github.com/Fenix46/kstuff-ng-14.23/releases/tag/v0.1.3) release crashed at startup (first `r0gdb_kmalloc`). Building the same tree in minimal mode (`KSTUFF_DIAG_SKIP_SHELLCORE=1 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1`) with the fixes below works reliably.
+- Fixed the minimal no-TF compile failure (`shared_area.h` needed `|| KSTUFF_KELF_NO_TF`) — upstream PR [Fenix46/kstuff-ng-14.23#13](https://github.com/Fenix46/kstuff-ng-14.23/pull/13).
+- Corrected two misleading 14.40 offset claims from kstuff-ng PR #101 comments by live probing: no `+0x30` text delta (hangs the int9 gadget; Fenix's unshifted kernel-dump offsets are right), and `mini_syscore_header = 0xf55168` (not `0xf55248`, which makes SAMU return `-35` and blocks FSELF launch).
+- End-to-end verified FPKG install/launch and FSELF exfat-image launch on retail 14.40 via ShadowMount+, and shipped the prebuilt ELF, recipe and demo video.
+
 ## What was verified on 14.40
 
 | Feature | Result |
