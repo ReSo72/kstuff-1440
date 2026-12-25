@@ -1,0 +1,11 @@
+--- /mnt/e/PS5JB/repo/elkernino/src/uelf/shared_area.h	2026-12-25 04:09:18.394249500 +0300
++++ src/uelf/shared_area.h	2026-12-25 04:12:11.395894968 +0300
+@@ -341,7 +341,7 @@
+     SHARED_IOCTL_COM_TRACK_CAP = 128,
+ };
+ 
+-#if KSTUFF_OBS || KSTUFF_FPKG_P2 || KSTUFF_FSELF_P3
++#if KSTUFF_OBS || KSTUFF_FPKG_P2 || KSTUFF_FSELF_P3 || KSTUFF_KELF_NO_TF
+ enum { SHARED_AREA_SIZE = 16384 };
+ #else
+ enum { SHARED_AREA_SIZE = 8192 };

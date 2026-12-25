@@ -1,0 +1,79 @@
+# kstuff for PS5 14.40 (no-TF / ElKerninoStuff, verified)
+
+Prebuilt, retail-verified **kstuff payload for PS5 firmware 14.40** — FPKG, FSELF and
+exFAT-image homebrew launch.
+
+- **Binary:** [`kstuff.elf`](kstuff.elf) (sha256 in [`kstuff.elf.sha256`](kstuff.elf.sha256))
+- **Verified on:** retail PS5, firmware 14.40, ElNino WebKit chain + Payload Manager (`pldmgr`) / `elfldr`
+- **Built from:** [`Fenix46/kstuff-ng-14.23`](https://github.com/Fenix46/kstuff-ng-14.23) (`main` @ `bab8b0e`, ElKerninoStuff 0.1.3 + 14.40/14.42 commit `86f5db13`)
+
+## What was verified on 14.40
+
+| Feature | Result |
+|---|---|
+| Payload boots / no-TF KELF+UELF path | ✅ stable |
+| FPKG install + launch (`InternetBrowser-PS5M.pkg` → `MOUU12023`) via ShadowMount+ | ✅ installs and launches |
+| FSELF / fake-signed `eboot.bin` launch (`JobeesLair.exfat` → `PPSA99471`) via ShadowMount+ | ✅ installs and launches (P3: verifyHeader swapped → loadable/segment/block/finalize emulated, `last_fail=0x0`) |
+| FPKG patch install (`alias-L2` bootstrap) | ✅ `FPKG patch installed successfully` (74/74 entries) |
+| ShellCore kernel patches | ⏭ skipped in this build (`KSTUFF_DIAG_SKIP_SHELLCORE=1`) — enabling them still needs 14.40 verification |
+
+## Build recipe
+
+Requirements: WSL/Ubuntu with `clang`, `lld`, `nasm`, `yasm`, a PS5 Payload SDK (v0.50 works — the Makefile runs
+`scripts/patch_fw_1423.py` afterwards) and SQLite 3.46.1 built for PS5 in the SDK.
+
+```sh
+git clone https://github.com/Fenix46/kstuff-ng-14.23.git
+cd kstuff-ng-14.23
+git clone --recursive https://github.com/intel/isa-l_crypto.git module/isa-l_crypto
+git clone https://www.bearssl.org/git/BearSSL module/BearSSL
+# apply patches/shared_area-no-tf-size.patch (minimal no-TF build fix)
+patch -p0 < ../patches/shared_area-no-tf-size.patch   # adjust paths as needed
+
+export PATH="/opt/ps5-payload-sdk/bin:$PATH"
+make -j"$(nproc)" PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk \
+  FPKG_A53_LD="/opt/ps5-payload-sdk/bin/clang -fuse-ld=/usr/lib/llvm-21/bin/ld.lld -Wl,--image-base=0" \
+  KSTUFF_DIAG_SKIP_SHELLCORE=1 \
+  KSTUFF_FPKG_P2=1 \
+  KSTUFF_FSELF_P3=1
+```
+
+`KSTUFF_KELF_NO_TF=1` is the default on that branch.
+
+## Patch / findings for 14.40
+
+- **Kernel offsets (`patches/14_40.h`)** are Fenix46's `14_40.h` derived from a decrypted `kernel_1440.elf`,
+  **used as-is**:
+  - Entry/gadget text offsets are the same as 14.23 (`doreti_iret = -0xa90893`, `add_rsp_iret = doreti_iret - 7`,
+    `malloc = -0xb8940`, `wrmsr_ret = -0xa9339c`, ...).
+  - Data offsets: `sysents = 0x1baa30`, `sysents_ps4 = 0x1b21a0` (+0xe0 vs 14.23).
+  - `mini_syscore_header = 0xf55168` (same as 14.23). Confirmed on a live console: `/mini-syscore.elf` starts with
+    bytes `54 14 f5 ee …`, and the kernel copy at `kdata + 0xf55168` starts with the same bytes. The ELF header at
+    `0xf55248` (`+0xe0`) is the ELF *inside* that file — do **not** use it as `mini_syscore_header`.
+- **No-TF is required on 14.xx**: the hypervisor never delivers a kernel-mode `#DB`, so the upstream TF single-step
+  path cannot complete. ElKerninoStuff's no-TF ROP path (`run_in_kernel_rop`) works with the offsets above.
+- **Do NOT apply the "+0x30 uniform text delta"** suggested in kstuff-ng PR #101 comments: with `+0x30` the
+  `add_rsp_iret` gadget is wrong and the payload hangs in its first `r0gdb_kmalloc` (int9 chain). With the
+  kernel-dump-derived offsets the chain works and `malloc` returns valid kernel pointers.
+- **Minimal no-TF build fix:** with only `KSTUFF_KELF_NO_TF=1` the `shared_area_layout` is 8408 bytes but
+  `SHARED_AREA_SIZE` was 8192 (`shared_area.h` only enabled 16384 for `KSTUFF_OBS || P2 || P3`), so the build failed
+  its static assert. Patch adds `|| KSTUFF_KELF_NO_TF`. (`patches/shared_area-no-tf-size.patch`)
+- **Mode:** `KSTUFF_DIAG_SKIP_SHELLCORE=1 KSTUFF_FPKG_P2=1 KSTUFF_FSELF_P3=1`. A build with ShellCore patches
+  enabled was unstable on 14.40 in testing; P2/P3 work fine.
+- The klog `kstuff_p3.log` / `klogk` lines show the FSELF flow succeeding on 14.40:
+  `verify swapped` → `loadable emulated` → `segment`/`block`/`finalize` emulated, `fself hdr=4 auth=3 seg=1 blk=1 fin=3 live=1 last_fail=0x0`.
+
+## Usage on the console
+
+1. Jailbreak the PS5 (ElNino chain + `elfldr`/Payload Manager).
+2. Load `kstuff.elf` **before** ShadowMount+ (e.g. Payload Manager slot `local/kstuff`, or send it through
+   `elfldr`). Wait for klog `fpkg: FPKG patch installed successfully`.
+3. Load ShadowMount+; `/data/homebrew/*.exfat` images and `/data/pkgs/*.pkg` FPKGs install/launch normally.
+   For .pkg installs, upload the `.pkg` to `/data/pkgs/` and use ShadowMount+'s package install API/UI.
+
+## Credits
+
+- [Fenix46/kstuff-ng-14.23](https://github.com/Fenix46/kstuff-ng-14.23) (ElKerninoStuff, 14.40 offsets, no-TF P2/P3)
+- [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng) upstream
+- 14.40 ShellCore offsets: LuxrayArts (kstuff-ng PR #101)
+- The offset/anchor measurements in this repository were verified live on a retail 14.40 console.
